@@ -1,0 +1,3055 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hiring Assistant — Evaluation &amp; Walkthrough</title>
+  <style>
+    :root {
+      --bg: #f7f6f2;
+      --surface: #ffffff;
+      --surface-subtle: #f1f4f8;
+      --border: #d5dce6;
+      --border-strong: #9fb0c7;
+      --text: #10203a;
+      --text-muted: #475872;
+      --select-blue: #1d4ed8;
+      --select-bg: #eff6ff;
+      --teal: #0d9488;
+      --teal-dark: #0f766e;
+      --teal-soft: #e6f7f5;
+      --ok: #15803d;
+      --ok-soft: #ecfdf3;
+      --ok-border: #86efac;
+      --err: #b91c1c;
+      --err-soft: #fef2f2;
+      --err-border: #fca5a5;
+      --warn: #92400e;
+      --warn-soft: #fffbeb;
+      --warn-border: #fcd34d;
+      --radius: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 16px;
+      line-height: 1.45;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .page {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 14px 18px 28px;
+    }
+
+    /* Top bar + primary view switch */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 750;
+      letter-spacing: -0.01em;
+    }
+
+    .brand p {
+      margin: 0;
+      font-size: 0.875rem;
+      color: var(--text-muted);
+    }
+
+    .view-tabs {
+      display: inline-flex;
+      gap: 6px;
+      padding: 4px;
+      border-radius: 10px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+    }
+
+    .view-tab {
+      padding: 7px 14px;
+      border: 1px solid transparent;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--text-muted);
+      font: inherit;
+      font-size: 0.92rem;
+      font-weight: 650;
+      cursor: pointer;
+    }
+
+    .view-tab[aria-selected="true"] {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border-strong);
+      box-shadow: 0 1px 2px rgba(16, 32, 58, 0.08);
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    summary:focus-visible {
+      outline: 2px solid var(--select-blue);
+      outline-offset: 2px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 4px;
+    }
+
+    .card h2 {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .card-subtitle {
+      margin: 0 0 12px;
+      font-size: 0.875rem;
+      color: var(--text-muted);
+    }
+
+    /* Run Evaluation Layout: designed to fit Choose PDF, Evaluate, and active stage at 1366x768 */
+    .run-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (min-width: 960px) {
+      .run-grid {
+        grid-template-columns: minmax(340px, 0.95fr) minmax(420px, 1.15fr);
+      }
+    }
+
+    .run-right {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .field {
+      margin-bottom: 10px;
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 560px) {
+      .field-row {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 650;
+      margin-bottom: 4px;
+    }
+
+    .input {
+      width: 100%;
+      padding: 7px 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: 7px;
+      background: var(--surface);
+      color: var(--text);
+      font: inherit;
+      font-size: 0.92rem;
+    }
+
+    .hint {
+      margin: 4px 0 0;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .hint-warn {
+      color: var(--warn);
+      font-weight: 500;
+    }
+
+    /* File picker */
+    .file-box {
+      padding: 9px 11px;
+      border: 1px dashed var(--border-strong);
+      border-radius: 8px;
+      background: var(--surface-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .file-meta {
+      min-width: 0;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      word-break: break-word;
+    }
+
+    .file-meta.selected {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* Buttons */
+    .btn-primary {
+      width: 100%;
+      margin-top: 4px;
+      padding: 10px 16px;
+      border: none;
+      border-radius: 8px;
+      background: var(--text);
+      color: #ffffff;
+      font: inherit;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: #1b345c;
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.65;
+      cursor: wait;
+    }
+
+    .btn-secondary {
+      padding: 6px 11px;
+      border: 1px solid var(--border-strong);
+      border-radius: 7px;
+      background: var(--surface);
+      color: var(--text);
+      font: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--surface-subtle);
+    }
+
+    .btn-secondary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* Combobox & Skills */
+    .combo {
+      position: relative;
+    }
+
+    .combo-list {
+      position: absolute;
+      z-index: 30;
+      left: 0;
+      right: 0;
+      top: calc(100% + 3px);
+      max-height: 190px;
+      overflow-y: auto;
+      margin: 0;
+      padding: 4px;
+      list-style: none;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      box-shadow: 0 8px 20px rgba(16, 32, 58, 0.14);
+    }
+
+    .combo-option {
+      width: 100%;
+      text-align: left;
+      padding: 6px 9px;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--text);
+      font: inherit;
+      font-size: 0.86rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .combo-option:hover,
+    .combo-option.is-highlighted {
+      background: var(--select-bg);
+      color: var(--select-blue);
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-bottom: 6px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .chip-remove {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font: inherit;
+      font-size: 0.95rem;
+      line-height: 1;
+      padding: 0 2px;
+      cursor: pointer;
+    }
+
+    /* Compact Pipeline Stages */
+    .pipeline {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .stage {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 11px;
+      background: var(--surface-subtle);
+    }
+
+    .stage.active {
+      border-color: var(--teal);
+      background: var(--teal-soft);
+    }
+
+    .stage.completed {
+      border-color: var(--ok-border);
+      background: var(--surface);
+    }
+
+    .stage.failed {
+      border-color: var(--err-border);
+      background: var(--err-soft);
+    }
+
+    .stage-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .stage-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .stage-indicator {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.72rem;
+      font-weight: 800;
+      flex-shrink: 0;
+      border: 1.5px solid var(--border-strong);
+      color: var(--text-muted);
+      background: var(--surface);
+    }
+
+    .stage.active .stage-indicator {
+      border-color: var(--teal);
+      background: var(--teal);
+      color: #ffffff;
+      animation: pulse 1.4s infinite;
+    }
+
+    .stage.completed .stage-indicator {
+      border-color: var(--ok);
+      background: var(--ok-soft);
+      color: var(--ok);
+    }
+
+    .stage.failed .stage-indicator {
+      border-color: var(--err);
+      background: var(--err-soft);
+      color: var(--err);
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(13, 148, 136, 0.55); }
+      70% { box-shadow: 0 0 0 7px rgba(13, 148, 136, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(13, 148, 136, 0); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .stage.active .stage-indicator,
+      .diag-node.is-live-active {
+        animation: none !important;
+      }
+    }
+
+    .stage-name {
+      font-size: 0.9rem;
+      font-weight: 650;
+    }
+
+    .stage-badge {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .stage.active .stage-badge {
+      border-color: var(--teal);
+      color: var(--teal-dark);
+      background: #ffffff;
+    }
+
+    .stage.completed .stage-badge {
+      border-color: var(--ok-border);
+      color: var(--ok);
+      background: var(--ok-soft);
+    }
+
+    .stage.failed .stage-badge {
+      border-color: var(--err-border);
+      color: var(--err);
+      background: var(--err-soft);
+    }
+
+    .stage-active-body {
+      margin-top: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .stage-history {
+      margin-top: 5px;
+      font-size: 0.82rem;
+    }
+
+    .stage-history summary {
+      cursor: pointer;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .stage-events {
+      list-style: none;
+      margin: 4px 0 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .stage-event {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.84rem;
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .stage-event.is-tool {
+      margin-left: 14px;
+      border-left: 3px solid var(--teal);
+    }
+
+    .event-tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .event-tag.running { color: var(--teal-dark); }
+    .event-tag.done { color: var(--ok); }
+    .event-tag.failed { color: var(--err); }
+
+    /* Result card (revealed when available) */
+    .notice-error {
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--err-soft);
+      border: 1px solid var(--err-border);
+      color: var(--err);
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+
+    .result-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .score-pill {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-strong);
+    }
+
+    .score-num {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .rec-badge {
+      font-size: 0.92rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: var(--select-bg);
+      border: 1px solid #bfdbfe;
+      color: var(--select-blue);
+    }
+
+    .reasoning-text {
+      margin: 0 0 10px;
+      font-size: 0.94rem;
+      white-space: pre-wrap;
+    }
+
+    .meta-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .eval-id-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .eval-id-wrap code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      background: var(--surface-subtle);
+      padding: 2px 6px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    /* Review this run bar */
+    .replay-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 11px;
+      border-radius: 8px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-strong);
+      margin-bottom: 10px;
+      font-size: 0.86rem;
+    }
+
+    .replay-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Explain Assignment View */
+    .parts-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .part-btn {
+      padding: 6px 11px;
+      border: 1.5px solid var(--border-strong);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--text);
+      font: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .part-btn[aria-pressed="true"] {
+      border-color: var(--select-blue);
+      background: var(--select-bg);
+      color: var(--select-blue);
+      box-shadow: 0 0 0 1px var(--select-blue);
+    }
+
+    .part-heading-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+
+    .part-heading-bar strong {
+      font-size: 0.98rem;
+    }
+
+    .diagram-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (min-width: 1060px) {
+      .diagram-layout {
+        grid-template-columns: minmax(0, 1.4fr) minmax(330px, 1fr);
+      }
+    }
+
+    .diagram-canvas {
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .diag-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .diag-branches {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    @media (min-width: 680px) {
+      .diag-branches {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .diag-branch {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .diag-branch-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .diag-loop-box {
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 10px;
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .diag-node,
+    .diag-edge {
+      border: 1.5px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 7px 10px;
+      background: var(--surface);
+      color: var(--text);
+      font: inherit;
+      font-size: 0.84rem;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .diag-edge {
+      background: var(--surface-subtle);
+      font-size: 0.8rem;
+    }
+
+    /* Non-colour-only state indicators */
+    .diag-node.is-selected,
+    .diag-edge.is-selected {
+      border: 2px solid var(--select-blue);
+      background: var(--select-bg);
+      box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.16);
+    }
+
+    .diag-node.is-observed,
+    .diag-edge.is-observed {
+      border-left: 5px solid var(--ok);
+    }
+
+    .diag-node.is-live-active {
+      border: 2px solid var(--teal);
+      background: var(--teal-soft);
+      animation: pulse 1.4s infinite;
+    }
+
+    .diag-node-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .diag-node-part {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .diag-state-pill {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 1px 6px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      display: none;
+    }
+
+    .diag-node.is-observed .diag-state-pill.done-pill,
+    .diag-edge.is-observed .diag-state-pill.done-pill {
+      display: inline-block;
+      background: var(--ok-soft);
+      border-color: var(--ok-border);
+      color: var(--ok);
+    }
+
+    .diag-node.is-live-active .diag-state-pill.done-pill {
+      display: none;
+    }
+
+    .diag-node.is-live-active .diag-state-pill.run-pill {
+      display: inline-block;
+      background: var(--teal);
+      border-color: var(--teal);
+      color: #ffffff;
+    }
+
+    .diag-node-title {
+      font-weight: 700;
+    }
+
+    .diag-node-sub {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .diag-arrow {
+      color: var(--text-muted);
+      font-weight: 700;
+      user-select: none;
+    }
+
+    .diag-live-tools {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 3px;
+    }
+
+    .diag-tool-pill {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.72rem;
+      padding: 1px 6px;
+      border-radius: 999px;
+      border: 1px solid var(--ok-border);
+      background: var(--ok-soft);
+      color: var(--ok);
+    }
+
+    /* Part 6 Diagrams */
+    .part6-panel {
+      margin-top: 10px;
+      padding: 12px;
+      border: 1.5px dashed var(--border-strong);
+      border-radius: 9px;
+      background: var(--surface);
+    }
+
+    .part6-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    @media (min-width: 760px) {
+      .part6-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    .part6-card {
+      border: 1px dashed var(--border-strong);
+      border-radius: 8px;
+      padding: 9px;
+      background: var(--surface-subtle);
+      font-size: 0.8rem;
+    }
+
+    .part6-flow {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+      margin-top: 6px;
+    }
+
+    .badge-impl {
+      padding: 2px 6px;
+      border-radius: 5px;
+      border: 1px solid var(--ok-border);
+      background: var(--ok-soft);
+      color: var(--ok);
+      font-size: 0.74rem;
+      font-weight: 600;
+    }
+
+    .badge-prop {
+      padding: 2px 6px;
+      border-radius: 5px;
+      border: 1px dashed var(--warn-border);
+      background: var(--warn-soft);
+      color: var(--warn);
+      font-size: 0.74rem;
+      font-weight: 600;
+    }
+
+    /* Explanation side panel */
+    .explain-panel {
+      border: 1.5px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 14px;
+      background: var(--surface);
+    }
+
+    .explain-panel h3 {
+      margin: 0 0 10px;
+      font-size: 1rem;
+      color: var(--select-blue);
+    }
+
+    .explain-block {
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .explain-label {
+      font-size: 0.74rem;
+      font-weight: 750;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+
+    .explain-text {
+      margin: 0;
+      font-size: 0.9rem;
+    }
+
+    .explain-details {
+      margin-top: 8px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 7px 10px;
+      background: var(--surface-subtle);
+      font-size: 0.88rem;
+    }
+
+    .explain-details summary {
+      cursor: pointer;
+      font-weight: 650;
+      color: var(--text);
+    }
+
+    .explain-details p {
+      margin: 6px 0 0;
+    }
+
+    /* Guided Walkthrough Bar & Motion */
+    .guided-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 9px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface-subtle);
+      margin-bottom: 12px;
+    }
+
+    .guided-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .mode-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.76rem;
+      font-weight: 750;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--select-blue);
+      background: var(--select-bg);
+      color: var(--select-blue);
+    }
+
+    .mode-pill.is-live {
+      border-color: var(--teal);
+      background: var(--teal-soft);
+      color: var(--teal-dark);
+    }
+
+    .guided-subtabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .guided-subtab {
+      padding: 4px 9px;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      background: var(--surface);
+      color: var(--text);
+      font: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .guided-subtab[aria-pressed="true"] {
+      border-color: var(--select-blue);
+      background: var(--select-bg);
+      color: var(--select-blue);
+    }
+
+    .guided-caption {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 7px;
+      background: var(--surface);
+      border-left: 4px solid var(--select-blue);
+      font-size: 0.9rem;
+    }
+
+    .guided-token {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--teal-soft);
+      border: 1px solid var(--teal);
+      color: var(--teal-dark);
+      font-size: 0.8rem;
+      font-weight: 700;
+      animation: tokenSlide 0.35s ease-out;
+    }
+
+    .diag-node.is-guided-active,
+    .diag-edge.is-guided-active {
+      border: 2px solid var(--select-blue);
+      background: var(--select-bg);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.18);
+    }
+
+    .diag-node.is-guided-visited,
+    .diag-edge.is-guided-visited {
+      border-left: 5px solid var(--select-blue);
+    }
+
+    .diag-node.is-guided-broken {
+      border: 2px dashed var(--err);
+      background: var(--err-soft);
+    }
+
+    @keyframes tokenSlide {
+      from { opacity: 0; transform: translateX(-8px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .guided-token {
+        animation: none !important;
+      }
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="topbar">
+      <div class="brand">
+        <h1>Hiring Assistant</h1>
+        <p>Candidate evaluation console &amp; interactive assignment walkthrough</p>
+      </div>
+
+      <div class="view-tabs" role="tablist" aria-label="Workspace views">
+        <button
+          id="tab-run"
+          class="view-tab"
+          type="button"
+          role="tab"
+          aria-selected="true"
+          aria-controls="view-run"
+        >
+          Run evaluation
+        </button>
+        <button
+          id="tab-explain"
+          class="view-tab"
+          type="button"
+          role="tab"
+          aria-selected="false"
+          aria-controls="view-explain"
+        >
+          Explain assignment
+        </button>
+      </div>
+    </header>
+
+    <!-- VIEW 1: RUN EVALUATION (Default) -->
+    <section id="view-run" role="tabpanel" aria-labelledby="tab-run">
+      <div class="run-grid">
+        <!-- Left: Candidate PDF + Job controls -->
+        <section class="card" aria-labelledby="setup-heading">
+          <div class="card-head">
+            <h2 id="setup-heading">Candidate &amp; job</h2>
+          </div>
+          <p class="card-subtitle">Upload a CV PDF and adjust job requirements.</p>
+
+          <form id="evaluate-form" novalidate>
+            <div class="field">
+              <label for="cv-file">Candidate CV (PDF)</label>
+              <div class="file-box">
+                <input
+                  id="cv-file"
+                  class="visually-hidden"
+                  name="file"
+                  type="file"
+                  accept=".pdf,application/pdf"
+                  required
+                >
+                <div id="file-name" class="file-meta">No file selected (max 8 MiB)</div>
+                <button id="file-action-btn" class="btn-secondary" type="button">Choose PDF</button>
+              </div>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="job-title-input">Job title</label>
+                <div class="combo">
+                  <input
+                    id="job-title-input"
+                    class="input"
+                    type="text"
+                    role="combobox"
+                    aria-autocomplete="list"
+                    aria-expanded="false"
+                    aria-controls="job-title-list"
+                    value="Data Scientist"
+                    autocomplete="off"
+                  >
+                  <ul id="job-title-list" class="combo-list hidden" role="listbox"></ul>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="job-location-input">Job location</label>
+                <div class="combo">
+                  <input
+                    id="job-location-input"
+                    class="input"
+                    type="text"
+                    role="combobox"
+                    aria-autocomplete="list"
+                    aria-expanded="false"
+                    aria-controls="job-location-list"
+                    value="New York City"
+                    autocomplete="off"
+                  >
+                  <ul id="job-location-list" class="combo-list hidden" role="listbox"></ul>
+                </div>
+              </div>
+            </div>
+            <p id="salary-fixture-note" class="hint" style="margin-top:-6px;margin-bottom:10px;"></p>
+
+            <div class="field">
+              <label for="skills-input">Required skills</label>
+              <div id="skills-chips" class="chips" aria-label="Selected required skills"></div>
+              <div class="combo">
+                <input
+                  id="skills-input"
+                  class="input"
+                  type="text"
+                  role="combobox"
+                  aria-autocomplete="list"
+                  aria-expanded="false"
+                  aria-controls="skills-list"
+                  placeholder="Search or press Enter to add skill…"
+                  autocomplete="off"
+                >
+                <ul id="skills-list" class="combo-list hidden" role="listbox"></ul>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="min-experience">Minimum professional experience (years)</label>
+              <input
+                id="min-experience"
+                class="input"
+                name="minimum_experience_years"
+                type="number"
+                min="0"
+                step="0.5"
+                value="2"
+                placeholder="Blank if unspecified"
+              >
+            </div>
+
+            <button id="evaluate-btn" class="btn-primary" type="submit">Evaluate</button>
+          </form>
+        </section>
+
+        <!-- Right: Compact Live Pipeline + Result (revealed when available) -->
+        <div class="run-right">
+          <section class="card" aria-labelledby="pipeline-heading" aria-live="polite">
+            <div class="card-head">
+              <h2 id="pipeline-heading">Evaluation pipeline</h2>
+              <span id="pipeline-overall-status" class="stage-badge">Ready</span>
+            </div>
+            <p class="card-subtitle">Active stage expands as real backend events arrive.</p>
+
+            <div id="review-run-bar" class="replay-bar hidden">
+              <span id="replay-status-text">Review this run: 0 events</span>
+              <div class="replay-controls">
+                <button id="review-run-btn" class="btn-secondary" type="button">Review this run</button>
+                <button id="replay-prev-btn" class="btn-secondary hidden" type="button">Previous</button>
+                <button id="replay-next-btn" class="btn-secondary hidden" type="button">Next</button>
+              </div>
+            </div>
+
+            <ol class="pipeline" id="pipeline-list">
+              <li class="stage" data-stage="upload">
+                <div class="stage-head">
+                  <div class="stage-title-wrap">
+                    <span class="stage-indicator" data-ind aria-hidden="true">1</span>
+                    <span class="stage-name">Upload &amp; validate</span>
+                  </div>
+                  <span class="stage-badge" data-badge>Waiting</span>
+                </div>
+                <div class="stage-active-body hidden" data-active-body></div>
+                <details class="stage-history hidden" data-history>
+                  <summary>Event history</summary>
+                  <ul class="stage-events" data-events></ul>
+                </details>
+              </li>
+
+              <li class="stage" data-stage="pdf">
+                <div class="stage-head">
+                  <div class="stage-title-wrap">
+                    <span class="stage-indicator" data-ind aria-hidden="true">2</span>
+                    <span class="stage-name">PDF reading &amp; OCR</span>
+                  </div>
+                  <span class="stage-badge" data-badge>Waiting</span>
+                </div>
+                <div class="stage-active-body hidden" data-active-body></div>
+                <details class="stage-history hidden" data-history>
+                  <summary>Event history</summary>
+                  <ul class="stage-events" data-events></ul>
+                </details>
+              </li>
+
+              <li class="stage" data-stage="metadata">
+                <div class="stage-head">
+                  <div class="stage-title-wrap">
+                    <span class="stage-indicator" data-ind aria-hidden="true">3</span>
+                    <span class="stage-name">Metadata extraction</span>
+                  </div>
+                  <span class="stage-badge" data-badge>Waiting</span>
+                </div>
+                <div class="stage-active-body hidden" data-active-body></div>
+                <details class="stage-history hidden" data-history>
+                  <summary>Event history</summary>
+                  <ul class="stage-events" data-events></ul>
+                </details>
+              </li>
+
+              <li class="stage" data-stage="agent">
+                <div class="stage-head">
+                  <div class="stage-title-wrap">
+                    <span class="stage-indicator" data-ind aria-hidden="true">4</span>
+                    <span class="stage-name">Agent &amp; tools</span>
+                  </div>
+                  <span class="stage-badge" data-badge>Waiting</span>
+                </div>
+                <div class="stage-active-body hidden" data-active-body></div>
+                <details class="stage-history hidden" data-history>
+                  <summary>Event history</summary>
+                  <ul class="stage-events" data-events></ul>
+                </details>
+              </li>
+
+              <li class="stage" data-stage="save">
+                <div class="stage-head">
+                  <div class="stage-title-wrap">
+                    <span class="stage-indicator" data-ind aria-hidden="true">5</span>
+                    <span class="stage-name">Save metadata</span>
+                  </div>
+                  <span class="stage-badge" data-badge>Waiting</span>
+                </div>
+                <div class="stage-active-body hidden" data-active-body></div>
+                <details class="stage-history hidden" data-history>
+                  <summary>Event history</summary>
+                  <ul class="stage-events" data-events></ul>
+                </details>
+              </li>
+
+              <li class="stage" data-stage="validate">
+                <div class="stage-head">
+                  <div class="stage-title-wrap">
+                    <span class="stage-indicator" data-ind aria-hidden="true">6</span>
+                    <span class="stage-name">Response validation</span>
+                  </div>
+                  <span class="stage-badge" data-badge>Waiting</span>
+                </div>
+                <div class="stage-active-body hidden" data-active-body></div>
+                <details class="stage-history hidden" data-history>
+                  <summary>Event history</summary>
+                  <ul class="stage-events" data-events></ul>
+                </details>
+              </li>
+            </ol>
+          </section>
+
+          <div id="error-banner" class="notice-error hidden" role="alert"></div>
+
+          <!-- Revealed only when result is available -->
+          <section id="result-card" class="card hidden" aria-labelledby="result-heading" aria-live="polite">
+            <div class="result-header">
+              <div>
+                <h2 id="result-heading" style="margin-bottom:2px;">Evaluation result</h2>
+                <span class="hint">Evidence summary for human reviewer</span>
+              </div>
+              <div class="score-pill">
+                <span class="hint" style="margin:0;">Match</span>
+                <span id="result-score" class="score-num"></span>
+              </div>
+              <span id="result-recommendation" class="rec-badge"></span>
+            </div>
+
+            <p id="result-reasoning" class="reasoning-text"></p>
+
+            <div class="meta-footer">
+              <span id="salary-source-label"></span>
+              <span id="evaluation-id-row" class="eval-id-wrap hidden">
+                ID: <code id="result-evaluation-id"></code>
+                <button id="copy-id-btn" class="btn-secondary" type="button">Copy</button>
+              </span>
+            </div>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: EXPLAIN ASSIGNMENT -->
+    <section id="view-explain" class="hidden" role="tabpanel" aria-labelledby="tab-explain">
+      <div class="card">
+        <div class="parts-bar" role="toolbar" aria-label="TASK.md parts">
+          <button type="button" class="part-btn" data-part-btn="0" aria-pressed="false">0 · Ingestion</button>
+          <button type="button" class="part-btn" data-part-btn="1" aria-pressed="false">1 · Debugging</button>
+          <button type="button" class="part-btn" data-part-btn="2" aria-pressed="false">2 · Scorer</button>
+          <button type="button" class="part-btn" data-part-btn="3" aria-pressed="false">3 · Metadata</button>
+          <button type="button" class="part-btn" data-part-btn="4" aria-pressed="false">4 · Prompt</button>
+          <button type="button" class="part-btn" data-part-btn="5" aria-pressed="false">5 · API</button>
+          <button type="button" class="part-btn" data-part-btn="6" aria-pressed="false">6 · Questions</button>
+        </div>
+
+        <div class="part-heading-bar">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+            <span id="visualizer-mode-badge" class="mode-pill">Guided example</span>
+            <strong id="selected-part-heading">Select a part or diagram node to walk through</strong>
+            <span id="explain-live-status" class="hint" style="margin-left:4px;"></span>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;">
+            <button id="return-to-live-btn" class="btn-secondary hidden" type="button">Return to live</button>
+            <button id="part-prev-btn" class="btn-secondary" type="button">Back</button>
+            <button id="part-next-btn" class="btn-secondary" type="button">Next</button>
+          </div>
+        </div>
+
+        <div id="guided-bar" class="guided-bar" aria-live="polite">
+          <div class="guided-top">
+            <div id="guided-subtabs" class="guided-subtabs"></div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+              <span id="guided-step-counter" class="hint" style="margin:0 4px 0 0;"></span>
+              <button id="guided-play-pause" class="btn-secondary" type="button">Pause</button>
+              <button id="guided-prev" class="btn-secondary" type="button">Previous step</button>
+              <button id="guided-next" class="btn-secondary" type="button">Next step</button>
+              <button id="guided-replay" class="btn-secondary" type="button">Replay</button>
+            </div>
+          </div>
+          <div class="guided-caption">
+            <span id="guided-caption-text">Click any part above to play its guided example.</span>
+            <span id="guided-token" class="guided-token hidden"></span>
+          </div>
+        </div>
+
+        <div class="diagram-layout">
+          <div>
+            <div class="diagram-canvas" aria-label="Connected execution diagram">
+              <div class="diag-row">
+                <button type="button" class="diag-node" data-node-id="validate-req" data-parts="5">
+                  <div class="diag-node-top">
+                    <span class="diag-node-part">Part 5 · Entry</span>
+                    <span class="diag-state-pill run-pill">Running</span>
+                    <span class="diag-state-pill done-pill">&#10003; Done</span>
+                  </div>
+                  <span class="diag-node-title">Validate request</span>
+                  <span class="diag-node-sub">POST /evaluate · Demo ext: /pdf &amp; /stream</span>
+                </button>
+                <span class="diag-arrow" aria-hidden="true">&rarr;</span>
+                <button type="button" class="diag-node" data-node-id="pdf-read" data-parts="0">
+                  <div class="diag-node-top">
+                    <span class="diag-node-part">Part 0 · PyMuPDF</span>
+                    <span class="diag-state-pill run-pill">Running</span>
+                    <span class="diag-state-pill done-pill">&#10003; Done</span>
+                  </div>
+                  <span class="diag-node-title">PDF &rarr; Read page &rarr; Enough native text?</span>
+                  <span class="diag-node-sub">&ge; 12 native words per page</span>
+                </button>
+              </div>
+
+              <div class="diag-branches">
+                <div class="diag-branch">
+                  <span class="diag-branch-label">Yes (&ge; 12 words)</span>
+                  <button type="button" class="diag-node" data-node-id="native-text" data-parts="0">
+                    <div class="diag-node-top">
+                      <span class="diag-node-part">Part 0 · Native</span>
+                      <span class="diag-state-pill run-pill">Running</span>
+                      <span class="diag-state-pill done-pill">&#10003; Done</span>
+                    </div>
+                    <span class="diag-node-title">Use native text</span>
+                  </button>
+                </div>
+                <div class="diag-branch">
+                  <span class="diag-branch-label">No (&lt; 12 words)</span>
+                  <button type="button" class="diag-node" data-node-id="run-ocr" data-parts="0">
+                    <div class="diag-node-top">
+                      <span class="diag-node-part">Part 0 · Fallback</span>
+                      <span class="diag-state-pill run-pill">Running</span>
+                      <span class="diag-state-pill done-pill">&#10003; Done</span>
+                    </div>
+                    <span class="diag-node-title">Run OCR &rarr; Use recognized text</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="diag-row">
+                <button type="button" class="diag-node" data-node-id="combine-text" data-parts="0">
+                  <div class="diag-node-top">
+                    <span class="diag-node-part">Part 0 · Merge</span>
+                    <span class="diag-state-pill run-pill">Running</span>
+                    <span class="diag-state-pill done-pill">&#10003; Done</span>
+                  </div>
+                  <span class="diag-node-title">Combine CV text</span>
+                </button>
+                <span class="diag-arrow" aria-hidden="true">&rarr;</span>
+                <button type="button" class="diag-node" data-node-id="extract-meta" data-parts="3">
+                  <div class="diag-node-top">
+                    <span class="diag-node-part">Part 3 · Before Agent</span>
+                    <span class="diag-state-pill run-pill">Running</span>
+                    <span class="diag-state-pill done-pill">&#10003; Done</span>
+                  </div>
+                  <span class="diag-node-title">Extract seven fields</span>
+                  <span class="diag-node-sub">name, surname, linkedin_url, years_of_experience, technologies, location, candidate_role</span>
+                </button>
+              </div>
+
+              <div class="diag-loop-box">
+                <div class="diag-row">
+                  <button type="button" class="diag-edge" data-node-id="fix-prompt" data-parts="1,4">
+                    <div class="diag-node-top">
+                      <span class="diag-node-part">Part 1 ④ &harr; Part 4</span>
+                      <span class="diag-state-pill done-pill">&#10003; Done</span>
+                    </div>
+                    <span class="diag-node-title">System prompt delivery &rarr;</span>
+                  </button>
+
+                  <button type="button" class="diag-node" data-node-id="agent-node" data-parts="4,1">
+                    <div class="diag-node-top">
+                      <span class="diag-node-part">Part 4 · Agent</span>
+                      <span class="diag-state-pill run-pill">Running</span>
+                      <span class="diag-state-pill done-pill">&#10003; Done</span>
+                    </div>
+                    <span class="diag-node-title">Apply evaluation instructions</span>
+                    <div id="diag-agent-tools" class="diag-live-tools"></div>
+                  </button>
+
+                  <span class="diag-arrow" aria-hidden="true">&rarr;</span>
+
+                  <button type="button" class="diag-node" data-node-id="fix-routing" data-parts="1">
+                    <div class="diag-node-top">
+                      <span class="diag-node-part">Part 1 ② · Routing</span>
+                      <span class="diag-state-pill run-pill">Running</span>
+                      <span class="diag-state-pill done-pill">&#10003; Done</span>
+                    </div>
+                    <span class="diag-node-title">Tool requested?</span>
+                  </button>
+                </div>
+
+                <div class="diag-row">
+                  <button type="button" class="diag-node" data-node-id="score-tool" data-parts="2">
+                    <div class="diag-node-top">
+                      <span class="diag-node-part">Part 2 · Tool</span>
+                      <span class="diag-state-pill run-pill">Running</span>
+                      <span class="diag-state-pill done-pill">&#10003; Done</span>
+                    </div>
+                    <span class="diag-node-title">score_candidate</span>
+                    <span class="diag-node-sub">2 of 4 matched = 50%</span>
+                  </button>
+
+                  <button type="button" class="diag-node" data-node-id="salary-tool" data-parts="1">
+                    <div class="diag-node-top">
+                      <span class="diag-node-part">Part 1 ① · @tool</span>
+                      <span class="diag-state-pill run-pill">Running</span>
+                      <span class="diag-state-pill done-pill">&#10003; Done</span>
+                    </div>
+                    <span class="diag-node-title">lookup_market_salary</span>
+                  </button>
+
+                  <button type="button" class="diag-edge" data-node-id="fix-return" data-parts="1">
+                    <div class="diag-node-top">
+                      <span class="diag-node-part">Part 1 ③ · Return Edge</span>
+                      <span class="diag-state-pill done-pill">&#10003; Done</span>
+                    </div>
+                    <span class="diag-node-title">&larr; ToolNode &rarr; Agent feedback</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="diag-row">
+                <button type="button" class="diag-node" data-node-id="save-meta" data-parts="3">
+                  <div class="diag-node-top">
+                    <span class="diag-node-part">Part 3 · After Turn</span>
+                    <span class="diag-state-pill run-pill">Running</span>
+                    <span class="diag-state-pill done-pill">&#10003; Done</span>
+                  </div>
+                  <span class="diag-node-title">Save metadata under evaluation ID</span>
+                </button>
+                <span class="diag-arrow" aria-hidden="true">&rarr;</span>
+                <button type="button" class="diag-node" data-node-id="validate-resp" data-parts="5">
+                  <div class="diag-node-top">
+                    <span class="diag-node-part">Part 5 · Exit</span>
+                    <span class="diag-state-pill run-pill">Running</span>
+                    <span class="diag-state-pill done-pill">&#10003; Done</span>
+                  </div>
+                  <span class="diag-node-title">Validate final JSON and return response</span>
+                </button>
+              </div>
+            </div>
+
+            <div id="part6-panel" class="part6-panel hidden" aria-label="Part 6 design diagrams">
+              <strong style="font-size:0.88rem;">Part 6 — Advanced Questions (from ANSWERS.md · outside live trace)</strong>
+              <div class="part6-grid">
+                <div class="part6-card">
+                  <strong>Q1 — Loop limits</strong>
+                  <div class="part6-flow">
+                    <span class="badge-impl">Implemented: recursion_limit=8</span>
+                    <span>&rarr;</span>
+                    <span class="badge-impl">GraphRecursionError &rarr; 502</span>
+                    <span>&rarr;</span>
+                    <span class="badge-prop">Proposed: tool budget + dedup cache</span>
+                  </div>
+                </div>
+                <div class="part6-card">
+                  <strong>Q2 — Persistent conversations</strong>
+                  <div class="part6-flow">
+                    <span class="badge-impl">Implemented: stateless POST /evaluate</span>
+                    <span>&rarr;</span>
+                    <span class="badge-prop">Proposed: thread_id &harr; evaluation_id + durable checkpointer</span>
+                  </div>
+                </div>
+                <div class="part6-card">
+                  <strong>Q5 — Human approval</strong>
+                  <div class="part6-flow">
+                    <span class="badge-impl">Implemented: Agent &rarr; ToolNode</span>
+                    <span>&rarr;</span>
+                    <span class="badge-prop">Proposed: interrupt() gate &rarr; Command(resume=...)</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <aside class="explain-panel" aria-labelledby="explain-title" aria-live="polite">
+            <h3 id="explain-title">Part 0: Get Candidate Data into the Workflow</h3>
+
+            <div class="explain-block">
+              <div class="explain-label">Requirement</div>
+              <p id="exp-req" class="explain-text"></p>
+            </div>
+
+            <div class="explain-block">
+              <div class="explain-label">What changed (Before &rarr; After)</div>
+              <p id="exp-before-after" class="explain-text"></p>
+            </div>
+
+            <div class="explain-block" style="border-bottom:none;padding-bottom:0;margin-bottom:4px;">
+              <div class="explain-label">Why</div>
+              <p id="exp-why" class="explain-text"></p>
+            </div>
+
+            <details class="explain-details">
+              <summary>Code &amp; test evidence</summary>
+              <p id="exp-evidence"></p>
+            </details>
+
+            <details class="explain-details">
+              <summary>Speaker notes (20s)</summary>
+              <p id="exp-say"></p>
+            </details>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const MAX_PDF_BYTES = 8 * 1024 * 1024;
+      const TITLE_PRESETS = ["Data Scientist", "Data Engineer", "Machine Learning Engineer"];
+      const LOCATION_PRESETS = ["New York City", "North Carolina", "Los Angeles"];
+      const SKILL_PRESETS = [
+        "Python", "pandas", "Data Engineering", "Data Science",
+        "SQL", "Spark", "Apache Beam", "Hadoop",
+        "Scikit-learn", "PyTorch", "FastAPI", "Docker",
+      ];
+      const EXACT_SALARY_FIXTURES = new Set([
+        "data scientist|new york city",
+        "data scientist|north carolina",
+        "data scientist|los angeles",
+      ]);
+      const RECOMMENDATION_LABELS = {
+        verify_missing_information: "Verify missing information",
+        review_documented_gaps: "Review documented gaps",
+        review_documented_match: "Review documented match",
+      };
+
+      // Top View Switcher
+      const tabRun = document.getElementById("tab-run");
+      const tabExplain = document.getElementById("tab-explain");
+      const viewRun = document.getElementById("view-run");
+      const viewExplain = document.getElementById("view-explain");
+
+      function switchView(target) {
+        const isRun = target === "run";
+        tabRun.setAttribute("aria-selected", String(isRun));
+        tabExplain.setAttribute("aria-selected", String(!isRun));
+        viewRun.classList.toggle("hidden", !isRun);
+        viewExplain.classList.toggle("hidden", isRun);
+      }
+
+      tabRun.addEventListener("click", function () { switchView("run"); });
+      tabExplain.addEventListener("click", function () { switchView("explain"); });
+
+      // Form elements
+      const form = document.getElementById("evaluate-form");
+      const fileInput = document.getElementById("cv-file");
+      const fileNameEl = document.getElementById("file-name");
+      const fileActionBtn = document.getElementById("file-action-btn");
+      const titleInput = document.getElementById("job-title-input");
+      const titleList = document.getElementById("job-title-list");
+      const locationInput = document.getElementById("job-location-input");
+      const locationList = document.getElementById("job-location-list");
+      const salaryFixtureNote = document.getElementById("salary-fixture-note");
+      const skillsInput = document.getElementById("skills-input");
+      const skillsList = document.getElementById("skills-list");
+      const skillsChips = document.getElementById("skills-chips");
+      const minExpInput = document.getElementById("min-experience");
+      const submitBtn = document.getElementById("evaluate-btn");
+
+      const pipelineStatusBadge = document.getElementById("pipeline-overall-status");
+      const errorBanner = document.getElementById("error-banner");
+      const resultCard = document.getElementById("result-card");
+      const scoreEl = document.getElementById("result-score");
+      const recommendationEl = document.getElementById("result-recommendation");
+      const reasoningEl = document.getElementById("result-reasoning");
+      const salarySourceLabel = document.getElementById("salary-source-label");
+      const evalIdRow = document.getElementById("evaluation-id-row");
+      const evalIdEl = document.getElementById("result-evaluation-id");
+      const copyIdBtn = document.getElementById("copy-id-btn");
+
+      const reviewRunBar = document.getElementById("review-run-bar");
+      const replayStatusText = document.getElementById("replay-status-text");
+      const reviewRunBtn = document.getElementById("review-run-btn");
+      const replayPrevBtn = document.getElementById("replay-prev-btn");
+      const replayNextBtn = document.getElementById("replay-next-btn");
+
+      const selectedSkills = ["Python", "pandas", "Data Engineering", "Data Science"];
+
+      function formatBytes(bytes) {
+        return `${(bytes / (1024 * 1024)).toFixed(2)} MiB`;
+      }
+
+      fileActionBtn.addEventListener("click", function () { fileInput.click(); });
+      fileInput.addEventListener("change", function () {
+        clearError();
+        const file = fileInput.files && fileInput.files[0];
+        if (!file) {
+          fileNameEl.textContent = "No file selected (max 8 MiB)";
+          fileNameEl.classList.remove("selected");
+          fileActionBtn.textContent = "Choose PDF";
+          return;
+        }
+        fileNameEl.textContent = `${file.name} (${formatBytes(file.size)})`;
+        fileNameEl.classList.add("selected");
+        fileActionBtn.textContent = "Replace";
+      });
+
+      function isExactSalaryFixture(title, location) {
+        return EXACT_SALARY_FIXTURES.has(
+          `${title.trim().toLowerCase()}|${location.trim().toLowerCase()}`
+        );
+      }
+
+      function updateSalaryFixtureHint() {
+        if (isExactSalaryFixture(titleInput.value, locationInput.value)) {
+          salaryFixtureNote.textContent = "Exact match in sample salary fixture.";
+          salaryFixtureNote.classList.remove("hint-warn");
+        } else {
+          salaryFixtureNote.textContent =
+            "No exact fixture match — salary lookup may return an estimate.";
+          salaryFixtureNote.classList.add("hint-warn");
+        }
+      }
+
+      function initSingleCombo(inputEl, listEl, presets, onSelect) {
+        let highlighted = -1;
+        function close() {
+          listEl.classList.add("hidden");
+          inputEl.setAttribute("aria-expanded", "false");
+          highlighted = -1;
+        }
+        function render(filterText) {
+          const query = filterText.trim().toLowerCase();
+          const matches = presets.filter(function (item) {
+            return !query || item.toLowerCase().includes(query);
+          });
+          listEl.textContent = "";
+          matches.forEach(function (item) {
+            const li = document.createElement("li");
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "combo-option";
+            btn.setAttribute("role", "option");
+            btn.textContent = item;
+            btn.addEventListener("mousedown", function (e) {
+              e.preventDefault();
+              inputEl.value = item;
+              close();
+              onSelect(item);
+            });
+            li.appendChild(btn);
+            listEl.appendChild(li);
+          });
+          const customLi = document.createElement("li");
+          const customBtn = document.createElement("button");
+          customBtn.type = "button";
+          customBtn.className = "combo-option";
+          customBtn.setAttribute("role", "option");
+          customBtn.textContent = filterText.trim()
+            ? `Add custom: "${filterText.trim()}"`
+            : "Add custom…";
+          customBtn.addEventListener("mousedown", function (e) {
+            e.preventDefault();
+            if (!filterText.trim()) inputEl.value = "";
+            close();
+            inputEl.focus();
+            onSelect(inputEl.value);
+          });
+          customLi.appendChild(customBtn);
+          listEl.appendChild(customLi);
+          listEl.classList.remove("hidden");
+          inputEl.setAttribute("aria-expanded", "true");
+          highlighted = -1;
+        }
+        inputEl.addEventListener("focus", function () { render(""); });
+        inputEl.addEventListener("input", function () { render(inputEl.value); onSelect(inputEl.value); });
+        inputEl.addEventListener("blur", function () { setTimeout(close, 120); });
+        inputEl.addEventListener("keydown", function (e) {
+          const options = listEl.querySelectorAll(".combo-option");
+          if (e.key === "ArrowDown" && options.length) {
+            e.preventDefault();
+            if (listEl.classList.contains("hidden")) render(inputEl.value);
+            highlighted = Math.min(highlighted + 1, options.length - 1);
+            options.forEach(function (o, i) { o.classList.toggle("is-highlighted", i === highlighted); });
+          } else if (e.key === "ArrowUp" && options.length) {
+            e.preventDefault();
+            highlighted = Math.max(highlighted - 1, 0);
+            options.forEach(function (o, i) { o.classList.toggle("is-highlighted", i === highlighted); });
+          } else if (e.key === "Enter" && !listEl.classList.contains("hidden") && highlighted >= 0) {
+            e.preventDefault();
+            options[highlighted].dispatchEvent(new MouseEvent("mousedown"));
+          } else if (e.key === "Escape") {
+            close();
+          }
+        });
+      }
+
+      initSingleCombo(titleInput, titleList, TITLE_PRESETS, updateSalaryFixtureHint);
+      initSingleCombo(locationInput, locationList, LOCATION_PRESETS, updateSalaryFixtureHint);
+      updateSalaryFixtureHint();
+
+      function hasSkill(skill) {
+        const key = skill.trim().toLowerCase();
+        return selectedSkills.some(function (s) { return s.trim().toLowerCase() === key; });
+      }
+
+      function renderSkillChips() {
+        skillsChips.textContent = "";
+        selectedSkills.forEach(function (skill, idx) {
+          const chip = document.createElement("span");
+          chip.className = "chip";
+          const txt = document.createElement("span");
+          txt.textContent = skill;
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "chip-remove";
+          btn.setAttribute("aria-label", `Remove ${skill}`);
+          btn.textContent = "\u00d7";
+          btn.addEventListener("click", function () {
+            selectedSkills.splice(idx, 1);
+            renderSkillChips();
+          });
+          chip.appendChild(txt);
+          chip.appendChild(btn);
+          skillsChips.appendChild(chip);
+        });
+      }
+
+      function addSkill(raw) {
+        const clean = raw.trim();
+        if (!clean || hasSkill(clean)) return;
+        selectedSkills.push(clean);
+        renderSkillChips();
+      }
+
+      function renderSkillsDropdown(filterText) {
+        const query = filterText.trim().toLowerCase();
+        skillsList.textContent = "";
+        SKILL_PRESETS.filter(function (s) {
+          return !hasSkill(s) && (!query || s.toLowerCase().includes(query));
+        }).forEach(function (s) {
+          const li = document.createElement("li");
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "combo-option";
+          btn.setAttribute("role", "option");
+          btn.textContent = s;
+          btn.addEventListener("mousedown", function (e) {
+            e.preventDefault();
+            addSkill(s);
+            skillsInput.value = "";
+            renderSkillsDropdown("");
+          });
+          li.appendChild(btn);
+          skillsList.appendChild(li);
+        });
+        const trimmed = filterText.trim();
+        if (trimmed && !hasSkill(trimmed)) {
+          const li = document.createElement("li");
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "combo-option";
+          btn.setAttribute("role", "option");
+          btn.textContent = `Add custom skill: "${trimmed}"`;
+          btn.addEventListener("mousedown", function (e) {
+            e.preventDefault();
+            addSkill(trimmed);
+            skillsInput.value = "";
+            renderSkillsDropdown("");
+          });
+          li.appendChild(btn);
+          skillsList.appendChild(li);
+        }
+        const open = skillsList.children.length > 0;
+        skillsList.classList.toggle("hidden", !open);
+        skillsInput.setAttribute("aria-expanded", String(open));
+      }
+
+      skillsInput.addEventListener("focus", function () { renderSkillsDropdown(skillsInput.value); });
+      skillsInput.addEventListener("input", function () { renderSkillsDropdown(skillsInput.value); });
+      skillsInput.addEventListener("blur", function () {
+        setTimeout(function () {
+          skillsList.classList.add("hidden");
+          skillsInput.setAttribute("aria-expanded", "false");
+        }, 120);
+      });
+      skillsInput.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          const trimmed = skillsInput.value.trim();
+          if (trimmed) {
+            addSkill(trimmed);
+            skillsInput.value = "";
+            renderSkillsDropdown("");
+          }
+        } else if (e.key === "Escape") {
+          skillsList.classList.add("hidden");
+          skillsInput.setAttribute("aria-expanded", "false");
+        }
+      });
+      renderSkillChips();
+
+      // TASK.md Explain Assignment Mappings
+      const PART_HEADINGS = {
+        "0": "Part 0: Get Candidate Data into the Workflow",
+        "1": "Part 1: Debug the Agent",
+        "2": "Part 2: Implement the Scorer Tool",
+        "3": "Part 3: Persist Candidate Metadata",
+        "4": "Part 4: Craft the System Prompt",
+        "5": "Part 5: Implement the API Endpoint",
+        "6": "Part 6: Advanced Questions",
+      };
+
+      const PART_DETAILS = {
+        "0": {
+          title: PART_HEADINGS["0"],
+          req: "Make the three sample CVs in data/ (including scanned cv_ada.pdf) readable by the workflow.",
+          beforeAfter: "Before: Raw text strings only. After: PyMuPDF page-by-page extraction with per-page Tesseract OCR fallback (< 12 native words).",
+          why: "Handles both digital CVs and scanned PDFs through one unified ingestion path without slowing down native pages.",
+          evidence: "agent/cv_reader.py (extract_pdf_text, _ocr_page); check_candidate_metadata.py, check_metadata_extraction.py.",
+          say: "Part 0 ingests all three CVs using PyMuPDF per page, falling back to Tesseract OCR only on sparse scanned pages.",
+        },
+        "1": {
+          title: PART_HEADINGS["1"],
+          req: "Find and fix all 4 starter bugs across agent/tools.py and agent/graph.py with explanatory inline comments.",
+          beforeAfter: "Fixed: ① @tool on lookup_market_salary, ② inverted should_continue, ③ tools->agent return edge, ④ SystemMessage delivery.",
+          why: "Each bug independently broke tool dispatch, routing, the ReAct loop, or instruction following.",
+          evidence: "agent/tools.py & agent/graph.py; check_tool_loop_offline.py and check_tool_loop.py.",
+          say: "Part 1 fixed four bugs: tool registration, conditional routing, returning tool results to the agent, and sending SYSTEM_PROMPT.",
+        },
+        "2": {
+          title: PART_HEADINGS["2"],
+          req: "Implement score_candidate accepting candidate and required skills and returning a structured score.",
+          beforeAfter: "Before: Empty stub. After: Case-insensitive, whitespace-trimmed, deduplicated exact skill matching returning score, matched, and missing lists.",
+          why: "Provides deterministic, auditable skill coverage (e.g., 2 of 4 required skills matched = 50%).",
+          evidence: "agent/tools.py (score_candidate); check_score_candidate.py.",
+          say: "Part 2 implements score_candidate with normalized unique matching—for instance, matching 2 of 4 skills yields 50%.",
+        },
+        "3": {
+          title: PART_HEADINGS["3"],
+          req: "Extract and persist 7 structured fields (name, surname, linkedin_url, years_of_experience, technologies, location, candidate_role).",
+          beforeAfter: "Before: No extraction or storage. After: Extracts upfront into CandidateMetadata and saves in save_candidate_metadata after final turn.",
+          why: "Upfront extraction informs scoring; post-agent saving ensures only completed evaluations are recorded.",
+          evidence: "agent/metadata_extractor.py, agent/graph.py; check_metadata_extraction.py & check_metadata_persistence.py.",
+          say: "Part 3 spans both ends: extracting seven fields before the agent runs and saving them under an evaluation ID after its final turn.",
+        },
+        "4": {
+          title: PART_HEADINGS["4"],
+          req: "Replace placeholder SYSTEM_PROMPT with production instructions, tool order, JSON schema, neutrality, and edge cases.",
+          beforeAfter: "Before: Placeholder TODO. After: Enforces tool calls, demographic neutrality, missing-evidence handling, and strict 3-key JSON.",
+          why: "Reliably drives tool usage and guarantees parseable output for the API.",
+          evidence: "agent/prompts.py (SYSTEM_PROMPT); check_hiring_prompt.py.",
+          say: "Part 4 defines the evaluation rules, neutrality, and strict JSON schema, delivered on every turn by Part 1 fix 4.",
+        },
+        "5": {
+          title: PART_HEADINGS["5"],
+          req: "Implement POST /evaluate (accept EvaluationRequest, invoke graph, validate EvaluationResponse, handle errors).",
+          beforeAfter: "Before: 501 Not Implemented. After: Implemented POST /evaluate plus demo extensions POST /evaluate/pdf and /evaluate/pdf/stream.",
+          why: "Exposes the LangGraph workflow over HTTP with schema validation and safe 4xx/5xx error mapping.",
+          evidence: "api/main.py; check_pdf_endpoint.py.",
+          say: "Part 5 implements POST /evaluate with request/response validation, extended for the demo with PDF upload and live streaming.",
+        },
+        "6": {
+          title: PART_HEADINGS["6"],
+          req: "Answer 3 of 5 architecture questions in ANSWERS.md (150-300 words each).",
+          beforeAfter: "Answered Q1 (infinite loops), Q2 (state persistence), and Q5 (human-in-the-loop approval) in ANSWERS.md.",
+          why: "Documents what is implemented now (recursion_limit=8) versus proposed production safeguards (checkpointer, interrupt() gate).",
+          evidence: "ANSWERS.md (Q1, Q2, Q5); api/main.py (recursion_limit=8).",
+          say: "Part 6 covers Q1, Q2, and Q5 in ANSWERS.md, distinguishing the implemented recursion limit from proposed checkpointer and approval gates.",
+        },
+      };
+
+      const NODE_DETAILS = {
+        "validate-req": {
+          title: "Validate request (Part 5 · Entry)",
+          req: "Part 5: Expose POST /evaluate accepting EvaluationRequest (plus demo extensions POST /evaluate/pdf and /evaluate/pdf/stream).",
+          beforeAfter: "Before: POST /evaluate returned 501 Not Implemented. After: Validates JSON / multipart PDF (8 MiB max, %PDF- header) and invokes the graph.",
+          why: "Fail fast with HTTP 413/415/422 before touching temporary files or calling the LLM.",
+          evidence: "api/main.py: evaluate_candidate, evaluate_pdf, evaluate_pdf_stream, _validate_pdf_upload; check_pdf_endpoint.py.",
+          say: "At entry, FastAPI validates the request schema and PDF upload limits before any extraction or model call runs.",
+        },
+        "pdf-read": {
+          title: "Read page & check native text (Part 0)",
+          req: "Part 0: Get candidate data from the three sample PDFs in data/ into the workflow.",
+          beforeAfter: "Before: Raw text strings only. After: PyMuPDF reads each PDF page and checks native word count (< 12 words triggers OCR).",
+          why: "A per-page check avoids unnecessary OCR on native text pages while handling scanned pages in mixed PDFs.",
+          evidence: "agent/cv_reader.py: extract_pdf_text (MIN_NATIVE_WORDS = 12); check_candidate_metadata.py.",
+          say: "I read each PDF page by page with PyMuPDF. Only pages with fewer than 12 native words fall back to OCR.",
+        },
+        "native-text": {
+          title: "Use native text (Part 0)",
+          req: "Part 0: Extract selectable text from digital PDFs (cv_alan.pdf, resume_hedy.pdf).",
+          beforeAfter: "Before: No PDF ingestion. After: Uses page.get_text(sort=True) directly when native word count >= 12.",
+          why: "Preserves clean layout order with zero OCR latency or recognition noise.",
+          evidence: "agent/cv_reader.py: extract_pdf_text; cv_alan.pdf (356 words) & resume_hedy.pdf (396 words).",
+          say: "When a page already has selectable text, we take the sorted native text directly without invoking Tesseract.",
+        },
+        "run-ocr": {
+          title: "Run OCR -> Use recognized text (Part 0)",
+          req: "Part 0: Support scanned PDFs such as data/cv_ada.pdf.",
+          beforeAfter: "Before: Scanned PDFs yielded almost no text. After: Renders sparse pages at 220 DPI and runs Tesseract OCR.",
+          why: "cv_ada.pdf is image-based (1 native word), so OCR is required for its text to reach extraction and evaluation.",
+          evidence: "agent/cv_reader.py: _ocr_page; check_metadata_extraction.py, check_pdf_endpoint.py.",
+          say: "For scanned pages like Ada's CV, we render at 220 DPI and run Tesseract locally so the same downstream pipeline works.",
+        },
+        "combine-text": {
+          title: "Combine CV text (Part 0)",
+          req: "Part 0: Pass complete, ordered candidate text into the workflow.",
+          beforeAfter: "Before: Manual strings. After: Joins non-empty page texts in page order and raises ValueError if empty.",
+          why: "Downstream metadata extraction expects one clean, page-ordered text document.",
+          evidence: "agent/cv_reader.py: extract_pdf_text return value; check_metadata_extraction.py.",
+          say: "Both the native and OCR branches merge into a single ordered CV text string before metadata extraction.",
+        },
+        "extract-meta": {
+          title: "Extract seven fields (Part 3 · Before Agent)",
+          req: "Part 3: Extract name, surname, linkedin_url, years_of_experience, technologies, location, and candidate_role.",
+          beforeAfter: "Before: No metadata extraction. After: extract_candidate_metadata parses all 7 fields into CandidateMetadata.",
+          why: "Extraction runs before the agent so structured skills and unique-month experience (excluding internships; null if unclear) feed the prompt.",
+          evidence: "agent/metadata_extractor.py & agent/candidate_metadata.py; check_candidate_metadata.py, check_metadata_extraction.py.",
+          say: "Before the agent runs, I extract all seven fields, counting unique calendar months so overlapping jobs aren't double-counted.",
+        },
+        "fix-prompt": {
+          title: "Fix 4: System prompt delivery -> Part 4",
+          req: "Part 1 (Hint 4) & Part 4: Ensure SYSTEM_PROMPT is actually sent to the model on each turn.",
+          beforeAfter: "Before: agent_node passed only state['messages'], ignoring SYSTEM_PROMPT. After: Prepends SystemMessage(content=SYSTEM_PROMPT) on every invocation.",
+          why: "Part 1 delivers the prompt; Part 4 defines what the prompt says. Without delivery, the model ignores all instructions.",
+          evidence: "agent/graph.py: agent_node; check_tool_loop_offline.py verifies SystemMessage on both turns.",
+          say: "This edge is Part 1 fix 4: delivering SYSTEM_PROMPT on every model turn so the Part 4 evaluation rules actually take effect.",
+        },
+        "agent-node": {
+          title: "Agent: Apply evaluation instructions (Part 4)",
+          req: "Part 4: Define role, tool usage order, exact JSON output, demographic neutrality, and missing/unsupported edge cases.",
+          beforeAfter: "Before: Placeholder prompt produced inconsistent text. After: Enforces score_candidate, lookup_market_salary, neutrality, and raw 3-key JSON.",
+          why: "Structured instructions prevent bias, handle missing budgets ('Affordability is unknown.'), and guarantee parseable JSON.",
+          evidence: "agent/prompts.py: SYSTEM_PROMPT; check_hiring_prompt.py verifies tool calls and JSON output.",
+          say: "Inside the agent node, the system prompt guides tool calls, enforces demographic neutrality, and requires exact 3-key JSON.",
+        },
+        "fix-routing": {
+          title: "Fix 2: Conditional routing — Tool requested? (Part 1)",
+          req: "Part 1 (Hint 2): Route to ToolNode when tool_calls are present, otherwise finish/save.",
+          beforeAfter: "Before: should_continue returned 'end' when tool_calls existed and 'continue' when empty. After: tool_calls -> 'continue', else -> 'save'/'end'.",
+          why: "The inverted condition exited before tools ran and looped when no tools were requested.",
+          evidence: "agent/graph.py: should_continue; check_tool_loop_offline.py & check_tool_loop.py.",
+          say: "Part 1 fix 2 un-inverts should_continue: when the model requests tools we route to ToolNode, otherwise we proceed to save.",
+        },
+        "score-tool": {
+          title: "score_candidate (Part 2)",
+          req: "Part 2: Implement score_candidate taking candidate skills and required skills and returning a structured score.",
+          beforeAfter: "Before: Empty stub taking no arguments. After: Normalizes with strip().casefold(), deduplicates required skills, and computes percentage.",
+          why: "Deterministic, case-insensitive scoring prevents duplicate inflation and returns null when required skills are empty.",
+          evidence: "agent/tools.py: score_candidate; check_score_candidate.py (Python + pandas match 2 of 4 = 50.0%).",
+          say: "The scorer normalizes and deduplicates skills so scoring is reproducible—for example, matching 2 of 4 required skills returns 50%.",
+        },
+        "salary-tool": {
+          title: "Fix 1: Salary tool registration (Part 1)",
+          req: "Part 1 (Hint 1): Ensure lookup_market_salary is registered as a LangChain tool for ToolNode.",
+          beforeAfter: "Before: Missing @tool decorator on lookup_market_salary. After: Added @tool decorator so ToolNode can dispatch it.",
+          why: "Without @tool, ToolNode cannot recognize or invoke the function when the LLM requests lookup_market_salary.",
+          evidence: "agent/tools.py: @tool on lookup_market_salary; check_tool_loop_offline.py.",
+          say: "Part 1 fix 1 adds the missing @tool decorator to lookup_market_salary so LangGraph's ToolNode can actually dispatch it.",
+        },
+        "fix-return": {
+          title: "Fix 3: Tool feedback — ToolNode -> Agent (Part 1)",
+          req: "Part 1 (Hint 3): Return tool execution results back to the agent node.",
+          beforeAfter: "Before: workflow.add_edge('tools', END) ended on ToolMessage. After: workflow.add_edge('tools', 'agent') completes the ReAct cycle.",
+          why: "Ending on ToolMessage stopped the graph before the model could read the tool output and produce a final AIMessage.",
+          evidence: "agent/graph.py: workflow.add_edge('tools', 'agent'); check_tool_loop_offline.py checks ToolMessage -> second model call.",
+          say: "Part 1 fix 3 changes the edge from tools->END to tools->agent; ending on ToolMessage prevented a final AIMessage.",
+        },
+        "save-meta": {
+          title: "Save metadata under evaluation ID (Part 3 · After Final Turn)",
+          req: "Part 3: Persist the 7-field candidate record inside the LangGraph workflow.",
+          beforeAfter: "Before: No persistence node. After: save_candidate_metadata writes CandidateMetadata to candidate_store[uuid] before END.",
+          why: "Extracting upfront feeds the evaluation, while saving after the final turn ensures only completed runs get an evaluation_id.",
+          evidence: "agent/graph.py: save_candidate_metadata, candidate_store; check_metadata_persistence.py.",
+          say: "Only after the agent's final turn does save_candidate_metadata persist the 7 fields in memory and generate the evaluation ID.",
+        },
+        "validate-resp": {
+          title: "Validate final JSON and return response (Part 5 · Exit)",
+          req: "Part 5: Parse the agent's final message into EvaluationResponse and handle failures cleanly.",
+          beforeAfter: "Before: 501 stub. After: Validates AIMessage JSON with EvaluationResponse.model_validate_json, sets X-Evaluation-ID, maps errors to 502/503.",
+          why: "Runs after the graph finishes saving metadata so callers always receive a schema-validated response and record ID.",
+          evidence: "api/main.py: _run_evaluation, _evaluate; check_pdf_endpoint.py.",
+          say: "After the graph saves metadata, FastAPI validates the final JSON against EvaluationResponse and returns X-Evaluation-ID.",
+        },
+      };
+
+      const partButtons = document.querySelectorAll("[data-part-btn]");
+      const diagNodes = document.querySelectorAll("[data-node-id]");
+      const part6Panel = document.getElementById("part6-panel");
+      const visualizerModeBadge = document.getElementById("visualizer-mode-badge");
+      const returnToLiveBtn = document.getElementById("return-to-live-btn");
+      const selectedPartHeading = document.getElementById("selected-part-heading");
+      const explainLiveStatus = document.getElementById("explain-live-status");
+      const partPrevBtn = document.getElementById("part-prev-btn");
+      const partNextBtn = document.getElementById("part-next-btn");
+      const diagAgentTools = document.getElementById("diag-agent-tools");
+
+      const guidedBar = document.getElementById("guided-bar");
+      const guidedSubtabs = document.getElementById("guided-subtabs");
+      const guidedStepCounter = document.getElementById("guided-step-counter");
+      const guidedPlayPauseBtn = document.getElementById("guided-play-pause");
+      const guidedPrevBtn = document.getElementById("guided-prev");
+      const guidedNextBtn = document.getElementById("guided-next");
+      const guidedReplayBtn = document.getElementById("guided-replay");
+      const guidedCaptionText = document.getElementById("guided-caption-text");
+      const guidedToken = document.getElementById("guided-token");
+
+      const explainTitle = document.getElementById("explain-title");
+      const expReq = document.getElementById("exp-req");
+      const expBeforeAfter = document.getElementById("exp-before-after");
+      const expWhy = document.getElementById("exp-why");
+      const expEvidence = document.getElementById("exp-evidence");
+      const expSay = document.getElementById("exp-say");
+
+      let currentPartIdx = 0;
+      let visualizerMode = "guided"; // "guided" | "live"
+      let hasLiveRunData = false;
+
+      // Guided Walkthrough Scenarios for Parts 0–6 (local examples, zero model credits)
+      const GUIDED_SCENARIOS = {
+        "0": {
+          defaultKey: "text",
+          options: [
+            {
+              key: "text",
+              label: "Text page",
+              steps: [
+                { nodeId: "pdf-read", token: "Sample page (356 words)", caption: "A sample digital PDF page moves into Read page (PyMuPDF)." },
+                { nodeId: "pdf-read", token: "Rule: >= 12 native words", caption: "Enough native text? Rule: 12 or more native words uses native text. This page has 356 words." },
+                { nodeId: "native-text", token: "page.get_text(sort=True)", caption: "Selectable text is extracted directly without invoking OCR." },
+                { nodeId: "combine-text", token: "CV text ready", caption: "CV text ready for metadata extraction." },
+              ],
+            },
+            {
+              key: "scanned",
+              label: "Scanned page",
+              steps: [
+                { nodeId: "pdf-read", token: "Sample page (1 word)", caption: "A sample scanned PDF page moves into Read page (PyMuPDF)." },
+                { nodeId: "pdf-read", token: "Rule: >= 12 native words", caption: "Enough native text? This page has 1 native word (sparse text)." },
+                { nodeId: "run-ocr", token: "220 DPI -> Tesseract OCR", caption: "This page has too little selectable text, so the reader renders it as an image and runs OCR." },
+                { nodeId: "combine-text", token: "CV text ready", caption: "CV text ready for metadata extraction." },
+              ],
+            },
+          ],
+        },
+        "1": {
+          defaultKey: "fix3",
+          options: [
+            {
+              key: "fix1",
+              label: "Fix ① Salary tool",
+              steps: [
+                { nodeId: "salary-tool", broken: true, token: "Before: missing @tool", caption: "Before: lookup_market_salary had no @tool decorator, so ToolNode could not dispatch it." },
+                { nodeId: "salary-tool", token: "After: @tool registered", caption: "After: Adding @tool registers lookup_market_salary with ToolNode." },
+              ],
+            },
+            {
+              key: "fix2",
+              label: "Fix ② Routing",
+              steps: [
+                { nodeId: "fix-routing", broken: true, token: "Before: tool_calls -> 'end'", caption: "Before: should_continue returned 'end' when tool_calls existed, exiting before tools ran." },
+                { nodeId: "fix-routing", token: "After: tool_calls -> 'continue'", caption: "After: tool_calls routes to 'continue' (ToolNode); otherwise it routes to 'save'." },
+              ],
+            },
+            {
+              key: "fix3",
+              label: "Fix ③ Return edge",
+              steps: [
+                { nodeId: "fix-return", broken: true, token: "Before: tools -> END (ToolMessage)", caption: "Before: The edge went from tools to END, stopping on ToolMessage with no final AIMessage." },
+                { nodeId: "fix-return", token: "After: tools -> agent", caption: "After: workflow.add_edge('tools', 'agent') returns the ToolMessage to the agent." },
+                { nodeId: "agent-node", token: "Final AIMessage", caption: "The agent reads the tool result and produces a final AIMessage." },
+              ],
+            },
+            {
+              key: "fix4",
+              label: "Fix ④ System prompt",
+              steps: [
+                { nodeId: "fix-prompt", broken: true, token: "Before: SYSTEM_PROMPT unused", caption: "Before: agent_node only forwarded state['messages'], ignoring SYSTEM_PROMPT." },
+                { nodeId: "fix-prompt", token: "After: SystemMessage prepended", caption: "After: SystemMessage(SYSTEM_PROMPT) is prepended on every model invocation." },
+              ],
+            },
+          ],
+        },
+        "2": {
+          defaultKey: "scorer",
+          options: [
+            {
+              key: "scorer",
+              label: "Skill scoring example",
+              steps: [
+                { nodeId: "score-tool", token: "Chips: [' python ', 'PANDAS', 'Python']", caption: "Candidate skill chips and 4 required skills enter score_candidate." },
+                { nodeId: "score-tool", token: "strip().casefold() -> 4 unique", caption: "Skills are trimmed, casefolded, and required skills are deduplicated to 4 unique entries." },
+                { nodeId: "score-tool", token: "Matched: Python, pandas (2/4)", caption: "Two of four required skills match (Python and pandas); two are missing." },
+                { nodeId: "score-tool", token: "Score: 50%", caption: "score_candidate returns score = 50.0%, matched_skills, and missing_skills." },
+              ],
+            },
+          ],
+        },
+        "3": {
+          defaultKey: "metadata",
+          options: [
+            {
+              key: "metadata",
+              label: "Extract -> Save",
+              steps: [
+                { nodeId: "combine-text", token: "Ordered CV text", caption: "Combined CV text enters extract_candidate_metadata." },
+                { nodeId: "extract-meta", token: "7 CandidateMetadata fields", caption: "Seven fields are extracted upfront (counting unique qualifying months, excluding internships)." },
+                { nodeId: "agent-node", token: "Evaluates skills & years", caption: "The agent runs using the extracted technologies and years_of_experience." },
+                { nodeId: "save-meta", token: "candidate_store[uuid]", caption: "After the final agent turn, save_candidate_metadata saves the record under evaluation_id." },
+              ],
+            },
+          ],
+        },
+        "4": {
+          defaultKey: "prompt",
+          options: [
+            {
+              key: "prompt",
+              label: "Prompt on each turn",
+              steps: [
+                { nodeId: "fix-prompt", token: "SystemMessage + HumanMessage", caption: "Turn 1: SYSTEM_PROMPT joins the conversation before the first model call." },
+                { nodeId: "agent-node", token: "Requests tools", caption: "Prompt instructions tell the agent to call score_candidate and lookup_market_salary first." },
+                { nodeId: "fix-prompt", token: "SystemMessage + ToolMessages", caption: "Turn 2: SYSTEM_PROMPT joins again after tool results arrive, enforcing neutrality and raw 3-key JSON." },
+              ],
+            },
+          ],
+        },
+        "5": {
+          defaultKey: "api",
+          options: [
+            {
+              key: "api",
+              label: "Request -> Response",
+              steps: [
+                { nodeId: "validate-req", token: "POST /evaluate (or /pdf)", caption: "FastAPI validates the incoming EvaluationRequest (or PDF upload limits)." },
+                { nodeId: "agent-node", token: "graph.invoke(..., recursion_limit=8)", caption: "The API invokes the compiled LangGraph workflow with a recursion limit of 8." },
+                { nodeId: "save-meta", token: "evaluation_id = uuid4().hex", caption: "The graph persists candidate metadata and generates evaluation_id before exiting." },
+                { nodeId: "validate-resp", token: "EvaluationResponse + X-Evaluation-ID", caption: "FastAPI validates the final JSON as EvaluationResponse and returns X-Evaluation-ID." },
+              ],
+            },
+          ],
+        },
+        "6": {
+          defaultKey: "q1",
+          options: [
+            {
+              key: "q1",
+              label: "Q1 · Loop limits",
+              steps: [
+                { nodeId: "agent-node", token: "Implemented: recursion_limit=8", caption: "Implemented: graph.invoke uses recursion_limit=8; GraphRecursionError maps to HTTP 502." },
+                { nodeId: "fix-routing", token: "Proposed: tool budget + dedup cache", caption: "Proposed: Add a per-run tool-call budget and reuse results for repeated identical lookups." },
+              ],
+            },
+            {
+              key: "q2",
+              label: "Q2 · Persistent chat",
+              steps: [
+                { nodeId: "validate-req", token: "Implemented: stateless POST /evaluate", caption: "Implemented: Each request creates a fresh graph invocation with an evaluation ID." },
+                { nodeId: "save-meta", token: "Proposed: thread_id + checkpointer", caption: "Proposed: Link thread_id to evaluation_id with a durable checkpointer for follow-up turns." },
+              ],
+            },
+            {
+              key: "q5",
+              label: "Q5 · Human approval",
+              steps: [
+                { nodeId: "fix-routing", token: "Implemented: Agent -> ToolNode", caption: "Implemented: Tool calls currently dispatch directly to ToolNode." },
+                { nodeId: "agent-node", token: "Proposed: interrupt() -> Command(resume)", caption: "Proposed: Pause before ToolNode via interrupt() and resume only after reviewer approval." },
+              ],
+            },
+          ],
+        },
+      };
+
+      let guidedState = {
+        partId: "0",
+        optionKey: "text",
+        stepIdx: 0,
+        playing: false,
+        timer: null,
+      };
+
+      function setVisualizerMode(mode) {
+        visualizerMode = mode;
+        const isLive = mode === "live";
+        visualizerModeBadge.textContent = isLive ? "Live run" : "Guided example";
+        visualizerModeBadge.classList.toggle("is-live", isLive);
+        returnToLiveBtn.classList.toggle("hidden", isLive || !hasLiveRunData);
+      }
+
+      function clearGuidedClasses() {
+        diagNodes.forEach(function (n) {
+          n.classList.remove("is-guided-active", "is-guided-visited", "is-guided-broken");
+        });
+      }
+
+      function stopGuidedTimer() {
+        if (guidedState.timer) {
+          clearInterval(guidedState.timer);
+          guidedState.timer = null;
+        }
+        guidedState.playing = false;
+        guidedPlayPauseBtn.textContent = "Play";
+      }
+
+      function getCurrentGuidedSteps() {
+        const scenario = GUIDED_SCENARIOS[guidedState.partId];
+        if (!scenario) return [];
+        const opt = scenario.options.find(function (o) { return o.key === guidedState.optionKey; })
+          || scenario.options[0];
+        return opt ? opt.steps : [];
+      }
+
+      function renderGuidedStep() {
+        const steps = getCurrentGuidedSteps();
+        if (!steps.length) return;
+        const idx = Math.max(0, Math.min(guidedState.stepIdx, steps.length - 1));
+        guidedState.stepIdx = idx;
+
+        clearGuidedClasses();
+        for (let i = 0; i < idx; i += 1) {
+          const prevNode = getDiagNode(steps[i].nodeId);
+          if (prevNode) prevNode.classList.add("is-guided-visited");
+        }
+        const cur = steps[idx];
+        const curNode = getDiagNode(cur.nodeId);
+        if (curNode) {
+          curNode.classList.add(cur.broken ? "is-guided-broken" : "is-guided-active");
+        }
+
+        guidedStepCounter.textContent = `Step ${idx + 1} of ${steps.length}`;
+        guidedCaptionText.textContent = cur.caption;
+        if (cur.token) {
+          guidedToken.textContent = cur.token;
+          guidedToken.classList.remove("hidden");
+          guidedToken.style.animation = "none";
+          void guidedToken.offsetWidth;
+          guidedToken.style.animation = "";
+        } else {
+          guidedToken.classList.add("hidden");
+        }
+
+        guidedPrevBtn.disabled = idx <= 0;
+        guidedNextBtn.disabled = idx >= steps.length - 1;
+      }
+
+      function renderGuidedSubtabs() {
+        const scenario = GUIDED_SCENARIOS[guidedState.partId];
+        guidedSubtabs.textContent = "";
+        if (!scenario) return;
+        scenario.options.forEach(function (opt) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "guided-subtab";
+          btn.textContent = opt.label;
+          btn.setAttribute("aria-pressed", String(opt.key === guidedState.optionKey));
+          btn.addEventListener("click", function () {
+            startGuidedScenario(guidedState.partId, opt.key);
+          });
+          guidedSubtabs.appendChild(btn);
+        });
+      }
+
+      function startGuidedScenario(partId, optionKey) {
+        stopGuidedTimer();
+        setVisualizerMode("guided");
+        const scenario = GUIDED_SCENARIOS[partId];
+        if (!scenario) return;
+        guidedState.partId = partId;
+        guidedState.optionKey = optionKey || scenario.defaultKey;
+        guidedState.stepIdx = 0;
+        renderGuidedSubtabs();
+        renderGuidedStep();
+
+        const steps = getCurrentGuidedSteps();
+        if (steps.length > 1) {
+          guidedState.playing = true;
+          guidedPlayPauseBtn.textContent = "Pause";
+          guidedState.timer = setInterval(function () {
+            const curSteps = getCurrentGuidedSteps();
+            if (guidedState.stepIdx < curSteps.length - 1) {
+              guidedState.stepIdx += 1;
+              renderGuidedStep();
+            } else {
+              stopGuidedTimer();
+            }
+          }, 1800);
+        }
+      }
+
+      guidedPlayPauseBtn.addEventListener("click", function () {
+        if (guidedState.playing) {
+          stopGuidedTimer();
+          return;
+        }
+        const steps = getCurrentGuidedSteps();
+        if (guidedState.stepIdx >= steps.length - 1) {
+          guidedState.stepIdx = 0;
+          renderGuidedStep();
+        }
+        guidedState.playing = true;
+        guidedPlayPauseBtn.textContent = "Pause";
+        guidedState.timer = setInterval(function () {
+          const curSteps = getCurrentGuidedSteps();
+          if (guidedState.stepIdx < curSteps.length - 1) {
+            guidedState.stepIdx += 1;
+            renderGuidedStep();
+          } else {
+            stopGuidedTimer();
+          }
+        }, 1800);
+      });
+
+      guidedPrevBtn.addEventListener("click", function () {
+        stopGuidedTimer();
+        if (guidedState.stepIdx > 0) {
+          guidedState.stepIdx -= 1;
+          renderGuidedStep();
+        }
+      });
+
+      guidedNextBtn.addEventListener("click", function () {
+        stopGuidedTimer();
+        const steps = getCurrentGuidedSteps();
+        if (guidedState.stepIdx < steps.length - 1) {
+          guidedState.stepIdx += 1;
+          renderGuidedStep();
+        }
+      });
+
+      guidedReplayBtn.addEventListener("click", function () {
+        startGuidedScenario(guidedState.partId, guidedState.optionKey);
+      });
+
+      returnToLiveBtn.addEventListener("click", function () {
+        stopGuidedTimer();
+        clearGuidedClasses();
+        setVisualizerMode("live");
+      });
+
+      function renderExplanation(detail) {
+        if (!detail) return;
+        explainTitle.textContent = detail.title;
+        expReq.textContent = detail.req;
+        expBeforeAfter.textContent = detail.beforeAfter;
+        expWhy.textContent = detail.why;
+        expEvidence.textContent = detail.evidence;
+        expSay.textContent = detail.say;
+      }
+
+      function clearSelectionHighlights() {
+        partButtons.forEach(function (btn) { btn.setAttribute("aria-pressed", "false"); });
+        diagNodes.forEach(function (node) { node.classList.remove("is-selected"); });
+      }
+
+      function updatePartNavButtons() {
+        partPrevBtn.disabled = currentPartIdx <= 0;
+        partNextBtn.disabled = currentPartIdx >= 6;
+      }
+
+      function selectPart(partId) {
+        currentPartIdx = Number(partId);
+        clearSelectionHighlights();
+        partButtons.forEach(function (btn) {
+          btn.setAttribute("aria-pressed", String(btn.getAttribute("data-part-btn") === partId));
+        });
+        diagNodes.forEach(function (node) {
+          const parts = (node.getAttribute("data-parts") || "").split(",");
+          if (parts.indexOf(partId) !== -1) {
+            node.classList.add("is-selected");
+          }
+        });
+        selectedPartHeading.textContent = PART_HEADINGS[partId] || "";
+        part6Panel.classList.toggle("hidden", partId !== "6");
+        renderExplanation(PART_DETAILS[partId]);
+        updatePartNavButtons();
+        startGuidedScenario(partId);
+      }
+
+      function selectNode(nodeEl) {
+        clearSelectionHighlights();
+        nodeEl.classList.add("is-selected");
+        const parts = (nodeEl.getAttribute("data-parts") || "").split(",").filter(Boolean);
+        if (parts.length > 0) {
+          currentPartIdx = Number(parts[0]);
+          selectedPartHeading.textContent = PART_HEADINGS[parts[0]] || "";
+        }
+        partButtons.forEach(function (btn) {
+          btn.setAttribute(
+            "aria-pressed",
+            String(parts.indexOf(btn.getAttribute("data-part-btn")) !== -1)
+          );
+        });
+        part6Panel.classList.toggle("hidden", parts.indexOf("6") !== -1);
+        renderExplanation(NODE_DETAILS[nodeEl.getAttribute("data-node-id")]);
+        updatePartNavButtons();
+      }
+
+      partButtons.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          selectPart(btn.getAttribute("data-part-btn"));
+        });
+      });
+      diagNodes.forEach(function (node) {
+        node.addEventListener("click", function () {
+          selectNode(node);
+        });
+      });
+      partPrevBtn.addEventListener("click", function () {
+        if (currentPartIdx > 0) selectPart(String(currentPartIdx - 1));
+      });
+      partNextBtn.addEventListener("click", function () {
+        if (currentPartIdx < 6) selectPart(String(currentPartIdx + 1));
+      });
+      selectPart("0");
+
+      // Run Evaluation Pipeline & Capture for Local Review
+      const stageNodes = {};
+      document.querySelectorAll(".stage[data-stage]").forEach(function (el, idx) {
+        const key = el.getAttribute("data-stage");
+        stageNodes[key] = {
+          root: el,
+          num: String(idx + 1),
+          ind: el.querySelector("[data-ind]"),
+          badge: el.querySelector("[data-badge]"),
+          activeBody: el.querySelector("[data-active-body]"),
+          history: el.querySelector("[data-history]"),
+          events: el.querySelector("[data-events]"),
+        };
+      });
+
+      let eventRows = new Map();
+      let activeStageKey = null;
+      let observedOcrInRun = false;
+      let capturedEvents = [];
+      let replayIndex = -1;
+
+      function getDiagNode(nodeId) {
+        return document.querySelector('[data-node-id="' + nodeId + '"]');
+      }
+
+      function setLiveActiveDiagNode(nodeId) {
+        diagNodes.forEach(function (n) { n.classList.remove("is-live-active"); });
+        const target = getDiagNode(nodeId);
+        if (target) target.classList.add("is-live-active", "is-observed");
+      }
+
+      function markObservedDiagNode(nodeId) {
+        const target = getDiagNode(nodeId);
+        if (target) target.classList.add("is-observed");
+      }
+
+      function resetDiagramTrace() {
+        observedOcrInRun = false;
+        hasLiveRunData = true;
+        diagAgentTools.textContent = "";
+        explainLiveStatus.textContent = "Live run in progress";
+        diagNodes.forEach(function (n) { n.classList.remove("is-live-active", "is-observed"); });
+        if (visualizerMode === "live") {
+          returnToLiveBtn.classList.add("hidden");
+        } else {
+          returnToLiveBtn.classList.remove("hidden");
+        }
+      }
+
+      function setStageState(key, state, badgeText) {
+        const node = stageNodes[key];
+        if (!node) return;
+        node.root.classList.remove("active", "completed", "failed");
+        if (state) node.root.classList.add(state);
+        node.badge.textContent = badgeText;
+        if (state === "active") {
+          node.ind.textContent = "\u25cf";
+          node.activeBody.classList.remove("hidden");
+          activeStageKey = key;
+        } else if (state === "completed") {
+          node.ind.textContent = "\u2713";
+          node.activeBody.classList.add("hidden");
+          if (node.events.children.length > 0) {
+            node.history.classList.remove("hidden");
+            node.history.open = false;
+          }
+        } else if (state === "failed") {
+          node.ind.textContent = "\u2715";
+          node.activeBody.classList.add("hidden");
+          if (node.events.children.length > 0) {
+            node.history.classList.remove("hidden");
+            node.history.open = true;
+          }
+        } else {
+          node.ind.textContent = node.num;
+          node.activeBody.classList.add("hidden");
+          node.history.classList.add("hidden");
+        }
+      }
+
+      function upsertStageEvent(stageKey, eventKey, text, tagText, tagClass, isTool) {
+        const node = stageNodes[stageKey];
+        if (!node) return;
+        let row = eventRows.get(eventKey);
+        if (!row) {
+          const li = document.createElement("li");
+          li.className = isTool ? "stage-event is-tool" : "stage-event";
+          const labelSpan = document.createElement("span");
+          const tagSpan = document.createElement("span");
+          tagSpan.className = "event-tag";
+          li.appendChild(labelSpan);
+          li.appendChild(tagSpan);
+          node.events.appendChild(li);
+
+          const activeCopy = li.cloneNode(true);
+          node.activeBody.appendChild(activeCopy);
+
+          row = {
+            label: labelSpan,
+            tag: tagSpan,
+            activeLabel: activeCopy.children[0],
+            activeTag: activeCopy.children[1],
+          };
+          eventRows.set(eventKey, row);
+        }
+        row.label.textContent = text;
+        row.tag.textContent = tagText || "";
+        row.tag.className = "event-tag" + (tagClass ? " " + tagClass : "");
+        row.activeLabel.textContent = text;
+        row.activeTag.textContent = tagText || "";
+        row.activeTag.className = row.tag.className;
+      }
+
+      function completePriorStage(nextKey) {
+        if (activeStageKey && activeStageKey !== nextKey) {
+          setStageState(activeStageKey, "completed", "Done");
+        }
+      }
+
+      function resetPipeline() {
+        eventRows.clear();
+        activeStageKey = null;
+        capturedEvents = [];
+        replayIndex = -1;
+        resultCard.classList.add("hidden");
+        reviewRunBar.classList.add("hidden");
+        replayPrevBtn.classList.add("hidden");
+        replayNextBtn.classList.add("hidden");
+        Object.keys(stageNodes).forEach(function (key) {
+          stageNodes[key].activeBody.textContent = "";
+          stageNodes[key].events.textContent = "";
+          setStageState(key, "", "Waiting");
+        });
+        pipelineStatusBadge.textContent = "Running";
+        stopGuidedTimer();
+        clearGuidedClasses();
+        setVisualizerMode("live");
+        resetDiagramTrace();
+        setLiveActiveDiagNode("validate-req");
+      }
+
+      function showError(message) {
+        errorBanner.textContent = message;
+        errorBanner.classList.remove("hidden");
+      }
+
+      function clearError() {
+        errorBanner.textContent = "";
+        errorBanner.classList.add("hidden");
+      }
+
+      function formatScore(score) {
+        if (score === null || score === undefined) return "Score unavailable";
+        return `${score}%`;
+      }
+
+      function renderResult(payload, evaluationId, title, location) {
+        recommendationEl.textContent =
+          RECOMMENDATION_LABELS[payload.recommendation] || String(payload.recommendation || "");
+        scoreEl.textContent = formatScore(payload.match_score);
+        reasoningEl.textContent = payload.reasoning || "";
+        salarySourceLabel.textContent = isExactSalaryFixture(title, location)
+          ? "Salary benchmark: sample fixture table (exact match)"
+          : "Salary benchmark: fallback estimate if no exact match";
+
+        if (evaluationId) {
+          evalIdEl.textContent = evaluationId;
+          evalIdRow.classList.remove("hidden");
+        } else {
+          evalIdRow.classList.add("hidden");
+        }
+        resultCard.classList.remove("hidden");
+      }
+
+      copyIdBtn.addEventListener("click", async function () {
+        const text = evalIdEl.textContent;
+        if (!text || !navigator.clipboard) return;
+        try {
+          await navigator.clipboard.writeText(text);
+          copyIdBtn.textContent = "Copied";
+          setTimeout(function () { copyIdBtn.textContent = "Copy"; }, 1400);
+        } catch (_err) {}
+      });
+
+      function updateDiagramFromEvent(event) {
+        if (!event || typeof event !== "object") return;
+        if (event.type === "progress") {
+          if (event.stage === "upload_validated") {
+            markObservedDiagNode("validate-req");
+            setLiveActiveDiagNode("pdf-read");
+          } else if (event.stage === "reading_pdf") {
+            setLiveActiveDiagNode("pdf-read");
+          } else if (event.stage === "ocr_started") {
+            observedOcrInRun = true;
+            setLiveActiveDiagNode("run-ocr");
+          } else if (event.stage === "ocr_finished") {
+            markObservedDiagNode("run-ocr");
+          } else if (event.stage === "metadata_extracted") {
+            if (!observedOcrInRun) markObservedDiagNode("native-text");
+            markObservedDiagNode("combine-text");
+            setLiveActiveDiagNode("extract-meta");
+          } else if (event.stage === "agent_evaluating") {
+            markObservedDiagNode("fix-prompt");
+            setLiveActiveDiagNode("agent-node");
+          } else if (event.stage === "tool_started") {
+            markObservedDiagNode("fix-routing");
+            const pill = document.createElement("span");
+            pill.className = "diag-tool-pill";
+            pill.textContent = event.tool;
+            diagAgentTools.appendChild(pill);
+            if (event.tool === "score_candidate") setLiveActiveDiagNode("score-tool");
+            else if (event.tool === "lookup_market_salary") setLiveActiveDiagNode("salary-tool");
+          } else if (event.stage === "tool_finished") {
+            markObservedDiagNode("fix-return");
+          } else if (event.stage === "metadata_saved") {
+            setLiveActiveDiagNode("save-meta");
+          } else if (event.stage === "response_validated") {
+            setLiveActiveDiagNode("validate-resp");
+          }
+        } else if (event.type === "complete") {
+          diagNodes.forEach(function (n) { n.classList.remove("is-live-active"); });
+          explainLiveStatus.textContent = "Observed route captured";
+        } else if (event.type === "error") {
+          diagNodes.forEach(function (n) { n.classList.remove("is-live-active"); });
+          explainLiveStatus.textContent = "Run failed";
+        }
+      }
+
+      function mapErrorStage(stage) {
+        if (!stage || stage === "upload_validated") return "upload";
+        if (stage === "reading_pdf" || stage === "ocr" || stage === "ocr_started" || stage === "ocr_finished") return "pdf";
+        if (stage === "metadata_extracted") return "metadata";
+        if (stage === "agent_evaluating" || stage === "tool_started" || stage === "tool_finished") return "agent";
+        if (stage === "metadata_saved") return "save";
+        if (stage === "response_validated") return "validate";
+        return activeStageKey || "agent";
+      }
+
+      function applyEventToPipeline(event, context, recordEvent) {
+        if (!event || typeof event !== "object") return false;
+        if (recordEvent) capturedEvents.push(event);
+        updateDiagramFromEvent(event);
+
+        if (event.type === "progress") {
+          if (event.stage === "upload_validated") {
+            upsertStageEvent("upload", "upload", "Upload validated", "Done", "done", false);
+            setStageState("upload", "completed", "Done");
+          } else if (event.stage === "reading_pdf") {
+            completePriorStage("pdf");
+            setStageState("pdf", "active", "Running");
+            upsertStageEvent(
+              "pdf",
+              `pdf:${event.page}`,
+              `Reading page ${event.page} of ${event.total_pages}`,
+              "Running",
+              "running",
+              false
+            );
+          } else if (event.stage === "ocr_started") {
+            setStageState("pdf", "active", "Running");
+            upsertStageEvent(
+              "pdf",
+              `ocr:${event.page}`,
+              `OCR on page ${event.page} of ${event.total_pages}`,
+              "Running",
+              "running",
+              true
+            );
+          } else if (event.stage === "ocr_finished") {
+            upsertStageEvent(
+              "pdf",
+              `ocr:${event.page}`,
+              `OCR on page ${event.page} of ${event.total_pages}`,
+              "Done",
+              "done",
+              true
+            );
+          } else if (event.stage === "metadata_extracted") {
+            completePriorStage("metadata");
+            upsertStageEvent("metadata", "meta", "Candidate record extracted", "Done", "done", false);
+            setStageState("metadata", "completed", "Done");
+          } else if (event.stage === "agent_evaluating") {
+            completePriorStage("agent");
+            setStageState("agent", "active", "Running");
+            upsertStageEvent(
+              "agent",
+              `turn:${event.turn}`,
+              `Model turn ${event.turn}`,
+              "Running",
+              "running",
+              false
+            );
+          } else if (event.stage === "tool_started") {
+            upsertStageEvent(
+              "agent",
+              `tool:${event.call_id}`,
+              event.tool || "tool",
+              "Running",
+              "running",
+              true
+            );
+          } else if (event.stage === "tool_finished") {
+            const ok = event.outcome !== "error";
+            upsertStageEvent(
+              "agent",
+              `tool:${event.call_id}`,
+              event.tool || "tool",
+              ok ? "Done" : "Failed",
+              ok ? "done" : "failed",
+              true
+            );
+          } else if (event.stage === "metadata_saved") {
+            completePriorStage("save");
+            upsertStageEvent("save", "save", "Candidate metadata saved", "Done", "done", false);
+            setStageState("save", "completed", "Done");
+          } else if (event.stage === "response_validated") {
+            completePriorStage("validate");
+            upsertStageEvent("validate", "validate", "EvaluationResponse validated", "Done", "done", false);
+            setStageState("validate", "completed", "Done");
+          }
+          return false;
+        }
+
+        if (event.type === "complete") {
+          completePriorStage("validate");
+          pipelineStatusBadge.textContent = "Complete";
+          renderResult(event, event.evaluation_id, context.title, context.location);
+          return true;
+        }
+
+        if (event.type === "error") {
+          const failedStage = mapErrorStage(event.stage);
+          upsertStageEvent(failedStage, `err:${failedStage}`, event.message || "Stage failed", "Failed", "failed", false);
+          setStageState(failedStage, "failed", "Failed");
+          pipelineStatusBadge.textContent = "Failed";
+          showError(event.message || "Evaluation failed.");
+          return true;
+        }
+        return false;
+      }
+
+      // Local "Review this run" stepper (no model rerun)
+      function showCapturedStep(idx) {
+        replayIndex = idx;
+        const ev = capturedEvents[idx];
+        const label = ev.message || ev.stage || ev.type;
+        replayStatusText.textContent = `Step ${idx + 1} of ${capturedEvents.length}: ${label}`;
+        replayPrevBtn.disabled = idx <= 0;
+        replayNextBtn.disabled = idx >= capturedEvents.length - 1;
+
+        diagNodes.forEach(function (n) { n.classList.remove("is-live-active"); });
+        const stageToNode = {
+          upload_validated: "validate-req",
+          reading_pdf: "pdf-read",
+          ocr_started: "run-ocr",
+          ocr_finished: "run-ocr",
+          metadata_extracted: "extract-meta",
+          agent_evaluating: "agent-node",
+          metadata_saved: "save-meta",
+          response_validated: "validate-resp",
+        };
+        let targetId = stageToNode[ev.stage];
+        if (ev.stage === "tool_started" || ev.stage === "tool_finished") {
+          targetId = ev.tool === "score_candidate" ? "score-tool" : "salary-tool";
+        }
+        if (targetId) {
+          const node = getDiagNode(targetId);
+          if (node) node.classList.add("is-live-active");
+        }
+      }
+
+      reviewRunBtn.addEventListener("click", function () {
+        if (!capturedEvents.length) return;
+        replayPrevBtn.classList.remove("hidden");
+        replayNextBtn.classList.remove("hidden");
+        showCapturedStep(0);
+      });
+      replayPrevBtn.addEventListener("click", function () {
+        if (replayIndex > 0) showCapturedStep(replayIndex - 1);
+      });
+      replayNextBtn.addEventListener("click", function () {
+        if (replayIndex < capturedEvents.length - 1) showCapturedStep(replayIndex + 1);
+      });
+
+      form.addEventListener("submit", async function (event) {
+        event.preventDefault();
+        clearError();
+
+        const file = fileInput.files && fileInput.files[0];
+        if (!file) {
+          showError("Please choose a PDF file before evaluating.");
+          return;
+        }
+        if (file.size > MAX_PDF_BYTES) {
+          showError("Selected PDF exceeds the 8 MiB limit. Choose a smaller file.");
+          return;
+        }
+        const title = titleInput.value.trim();
+        const location = locationInput.value.trim();
+        if (!title || !location) {
+          showError("Job title and job location are required.");
+          return;
+        }
+        const rawMinExp = minExpInput.value.trim();
+        let minExp = null;
+        if (rawMinExp !== "") {
+          minExp = Number(rawMinExp);
+          if (!Number.isFinite(minExp) || minExp < 0) {
+            showError("Minimum professional experience must be 0 or greater.");
+            return;
+          }
+        }
+
+        const job = {
+          title: title,
+          required_skills: selectedSkills.slice(),
+          location: location,
+          minimum_experience_years: minExp,
+        };
+        const formData = new FormData();
+        formData.append("file", file);
+        formData.append("job", JSON.stringify(job));
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Evaluating…";
+        resetPipeline();
+        setStageState("upload", "active", "Running");
+        upsertStageEvent("upload", "upload", "Uploading PDF…", "Running", "running", false);
+
+        try {
+          const response = await fetch("/evaluate/pdf/stream", {
+            method: "POST",
+            body: formData,
+          });
+          if (!response.ok) {
+            const payload = await response.json().catch(function () { return null; });
+            const detail = payload && typeof payload.detail === "string"
+              ? payload.detail
+              : `Evaluation failed with HTTP ${response.status}.`;
+            upsertStageEvent("upload", "upload", detail, "Failed", "failed", false);
+            setStageState("upload", "failed", "Failed");
+            pipelineStatusBadge.textContent = "Failed";
+            showError(detail);
+            return;
+          }
+          if (!response.body) {
+            setStageState("upload", "failed", "Failed");
+            pipelineStatusBadge.textContent = "Failed";
+            showError("Streaming is not supported in this browser.");
+            return;
+          }
+
+          const reader = response.body.getReader();
+          const decoder = new TextDecoder("utf-8");
+          let buffer = "";
+          let finished = false;
+          const context = { title: title, location: location };
+
+          while (true) {
+            const chunk = await reader.read();
+            if (chunk.done) break;
+            buffer += decoder.decode(chunk.value, { stream: true });
+            const lines = buffer.split("\n");
+            buffer = lines.pop() || "";
+            for (let i = 0; i < lines.length; i += 1) {
+              const line = lines[i].trim();
+              if (!line) continue;
+              if (applyEventToPipeline(JSON.parse(line), context, true)) {
+                finished = true;
+              }
+            }
+          }
+
+          buffer += decoder.decode();
+          const trailing = buffer.trim();
+          if (trailing && applyEventToPipeline(JSON.parse(trailing), context, true)) {
+            finished = true;
+          }
+
+          if (capturedEvents.length > 0) {
+            replayStatusText.textContent = `Captured ${capturedEvents.length} events`;
+            reviewRunBar.classList.remove("hidden");
+          }
+
+          if (!finished) {
+            const failedStage = activeStageKey || "agent";
+            setStageState(failedStage, "failed", "Failed");
+            pipelineStatusBadge.textContent = "Failed";
+            showError("Evaluation stream ended before returning a result. Please retry.");
+          }
+        } catch (_err) {
+          const failedStage = activeStageKey || "upload";
+          setStageState(failedStage, "failed", "Failed");
+          pipelineStatusBadge.textContent = "Failed";
+          showError("Could not reach the evaluation server. Check that the API is running and retry.");
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Evaluate";
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
